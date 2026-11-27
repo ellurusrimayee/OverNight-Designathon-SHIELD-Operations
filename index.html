@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHIELD — AI Identity Defense Platform</title>
+  <meta name="description" content="Real-time AI-powered deepfake and synthetic identity detection for digital onboarding. Liveness check, document forensics, and risk scoring.">
+  <meta property="og:title" content="SHIELD — AI Identity Defense">
+  <meta property="og:description" content="Agentic AI system for detecting deepfakes, document fraud, and synthetic identities in digital onboarding.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- D3.js -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════ CHALLENGE MODAL ═══════════════════════════ -->
+<div class="modal-overlay" id="challenge-modal">
+  <div class="modal-box">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+      <span style="font-size:1.2rem">🔐</span>
+      <div class="modal-title">Liveness Challenge</div>
+    </div>
+    <div class="modal-sub">High-risk signals detected. Complete this challenge to verify you are a live human.</div>
+    <div class="challenge-box">
+      <div class="challenge-icon" id="challenge-icon">👁️</div>
+      <div class="challenge-text" id="challenge-text">Please blink three times slowly</div>
+      <div class="challenge-timer">
+        <div class="timer-bar-track">
+          <div class="timer-bar" id="timer-bar"></div>
+        </div>
+        <div class="timer-val" id="timer-val">5</div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-success" style="flex:1" onclick="passChallenge()">✅ I completed the action</button>
+      <button class="btn btn-danger" onclick="failChallenge()">✕ Can't do this</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ TOAST CONTAINER ═══════════════════════════ -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ═══════════════════════════ APP SHELL ═══════════════════════════ -->
+<div class="app-shell">
+
+  <!-- ─── SIDEBAR ─────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <a class="logo-mark" href="#" onclick="navigateTo('dashboard');return false">
+        <div class="logo-icon">🛡️</div>
+        <div class="logo-text">
+          <strong>SHIELD</strong>
+          <span>Identity Defense</span>
+        </div>
+      </a>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Operations</div>
+      <button class="nav-item active" data-view="dashboard" id="nav-dashboard">
+        <span class="nav-icon">📊</span>
+        Live Dashboard
+      </button>
+      <button class="nav-item" data-view="onboard" id="nav-onboard">
+        <span class="nav-icon">🎭</span>
+        Onboarding Sim
+      </button>
+
+      <div class="nav-section-label">Analysis</div>
+      <button class="nav-item" data-view="analysis" id="nav-analysis">
+        <span class="nav-icon">🔬</span>
+        Signal Analysis
+      </button>
+      <button class="nav-item" data-view="queue" id="nav-queue">
+        <span class="nav-icon">👨‍⚖️</span>
+        Reviewer Queue
+        <span class="nav-badge" id="queue-badge" style="display:none">0</span>
+      </button>
+
+      <div class="nav-section-label">Intelligence</div>
+      <button class="nav-item" data-view="graph" id="nav-graph">
+        <span class="nav-icon">🕸️</span>
+        Identity Graph
+        <span class="nav-badge amber">NEW</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar">SR</div>
+        <div class="user-info">
+          <div class="user-name">Sr. Reviewer</div>
+          <div class="user-role">● Online</div>
+        </div>
+        <div class="status-dot"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN ─────────────────────────────────────────────── -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title" id="topbar-title">Live Operations Dashboard</div>
+      <span class="live-indicator"><span class="live-dot"></span>LIVE</span>
+      <div class="topbar-actions" id="topbar-actions"></div>
+    </header>
+
+    <div id="view-container" class="content">
+      <!-- Views rendered here by JS -->
+      <div class="empty-state" style="margin-top:80px">
+        <div class="es-icon">⏳</div>
+        <div class="es-text">Initializing SHIELD…</div>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<!-- ═══════════════════════════ SCRIPTS ═══════════════════════════ -->
+<script src="mock-data.js"></script>
+<script src="graph.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
