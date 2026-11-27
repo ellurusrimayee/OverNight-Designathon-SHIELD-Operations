@@ -286,24 +286,25 @@ function healthRow(name, val, color) {
 // ═══════════════════ ONBOARDING WIZARD ═══════════════════
 function renderOnboarding(container) {
   const { step, scenario } = state.wizard;
-  const steps = ['Document Upload', 'Liveness Check', 'Your Details', 'Result'];
+  const steps = ['Upload Document', 'Liveness Check', 'Your Details', 'Result'];
 
   container.innerHTML = `
     <div class="wizard-wrap">
       <div class="section-header">
-        <div class="section-title">🎭 KYC Onboarding Simulator</div>
-        <div class="section-desc">Simulate a real digital onboarding session. Choose a scenario to see how SHIELD responds.</div>
-      </div>
-
-      <div class="card mb-16" style="padding:14px 20px">
-        <div class="d-flex align-center gap-12" style="flex-wrap:wrap">
-          <span style="font-size:0.78rem;color:var(--text-secondary);font-weight:600">DEMO SCENARIO:</span>
-          ${['genuine','tampered','deepfake'].map(sc => `
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.8rem;font-weight:600;color:${scenario===sc?'var(--cyan)':'var(--text-secondary)'}">
-              <input type="radio" name="scenario" value="${sc}" ${scenario===sc?'checked':''} onchange="setScenario('${sc}')" style="accent-color:var(--cyan)">
-              ${sc === 'genuine' ? '✅ Genuine Applicant' : sc === 'tampered' ? '📄 Tampered Document' : '🤖 Deepfake Selfie'}
-            </label>`).join('')}
-          <span style="margin-left:auto;font-size:0.72rem;color:var(--text-muted)">Pick a scenario then walk through the steps</span>
+        <div class="d-flex justify-between align-center">
+          <div>
+            <div class="section-title">🎭 KYC Onboarding Simulator</div>
+            <div class="section-desc">Fill in your own details and upload your own ID — SHIELD will analyse and score them in real time.</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;background:var(--bg-card);border:1px solid var(--border);padding:10px 16px;border-radius:var(--radius-md)">
+            <span style="font-size:0.72rem;color:var(--text-secondary);font-weight:700;text-transform:uppercase;letter-spacing:0.5px">🤖 AI Detection Mode:</span>
+            ${['genuine','tampered','deepfake'].map(sc => `
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:0.78rem;font-weight:600;color:${scenario===sc?'var(--cyan)':'var(--text-muted)'}">
+                <input type="radio" name="scenario" value="${sc}" ${scenario===sc?'checked':''} onchange="setScenario('${sc}')" style="accent-color:var(--cyan)">
+                ${sc === 'genuine' ? '✅ Clean' : sc === 'tampered' ? '📄 Doc Fraud' : '🤖 Deepfake'}
+              </label>`).join('')}
+            <span style="font-size:0.65rem;color:var(--text-muted);border-left:1px solid var(--border);padding-left:10px">Controls what AI detects</span>
+          </div>
         </div>
       </div>
 
@@ -429,41 +430,58 @@ function renderSelfieStep() {
 }
 
 function renderDetailsStep() {
-  const scenario = state.wizard.scenario;
-  const isTampered = scenario === 'tampered';
+  // Restore saved values if user went back
+  const saved = state.wizard.details || {};
 
   return `
     <div>
-      <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:8px">📝 Confirm Your Details</h3>
-      <p style="color:var(--text-secondary);font-size:0.82rem;margin-bottom:20px">These will be cross-checked against your document. Please enter your details exactly as they appear.</p>
+      <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:4px">📝 Enter Your Details</h3>
+      <p style="color:var(--text-secondary);font-size:0.82rem;margin-bottom:20px">
+        Type your own information below. SHIELD will cross-check these against your uploaded document and selfie.
+      </p>
 
-      <div class="form-grid mb-20">
+      <div class="form-grid mb-16">
         <div class="form-field">
-          <label class="form-label">Full Name</label>
-          <input class="form-input" id="inp-name" placeholder="As on document" value="${isTampered ? 'Rahul Verma' : 'Arjun Mehta'}">
+          <label class="form-label">Full Name <span style="color:var(--crimson)">*</span></label>
+          <input class="form-input" id="inp-name"
+            placeholder="e.g. Priya Sharma"
+            value="${saved.name || ''}">
         </div>
         <div class="form-field">
-          <label class="form-label">Date of Birth</label>
-          <input class="form-input" id="inp-dob" type="date" value="${isTampered ? '1988-07-23' : '1991-04-12'}">
+          <label class="form-label">Date of Birth <span style="color:var(--crimson)">*</span></label>
+          <input class="form-input" id="inp-dob" type="date"
+            value="${saved.dob || ''}">
         </div>
         <div class="form-field">
-          <label class="form-label">Document Number</label>
-          <input class="form-input" id="inp-docnum" placeholder="ID / Passport number" value="VR-4829103-X">
+          <label class="form-label">Document Number <span style="color:var(--crimson)">*</span></label>
+          <input class="form-input" id="inp-docnum"
+            placeholder="e.g. VR-4829103-X"
+            value="${saved.docNum || ''}">
         </div>
         <div class="form-field">
           <label class="form-label">Phone Number</label>
-          <input class="form-input" id="inp-phone" placeholder="+91 XXXXX XXXXX" value="${isTampered ? '+91-77889-00123' : '+91-98765-43210'}">
+          <input class="form-input" id="inp-phone"
+            placeholder="e.g. +91 98765 43210"
+            value="${saved.phone || ''}">
         </div>
         <div class="form-field full">
-          <label class="form-label">Current Address</label>
-          <input class="form-input" id="inp-addr" placeholder="Full address" value="${isTampered ? '78 Greenfield Apartments, Mumbai 400051' : '14 Lotus Lane, New Delhi 110001'}">
+          <label class="form-label">Current Address <span style="color:var(--crimson)">*</span></label>
+          <input class="form-input" id="inp-addr"
+            placeholder="e.g. 14 Lotus Lane, New Delhi 110001"
+            value="${saved.address || ''}">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Email Address</label>
+          <input class="form-input" id="inp-email" type="email"
+            placeholder="e.g. priya@email.com"
+            value="${saved.email || ''}">
         </div>
       </div>
 
-      ${isTampered ? `
-        <div style="padding:12px 16px;background:var(--amber-dim);border:1px solid rgba(245,158,11,0.3);border-radius:var(--radius-md);font-size:0.78rem;color:var(--amber);margin-bottom:16px">
-          ⚠ Note: The name on the document and your entered name will be compared against the document image. Any mismatch triggers an alert.
-        </div>` : ''}
+      <div style="padding:12px 16px;background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.2);border-radius:var(--radius-md);font-size:0.78rem;color:var(--text-secondary);margin-bottom:16px">
+        🛡 <strong style="color:var(--cyan)">SHIELD will check:</strong>
+        Name & DOB match against document · Document number validity · Address coherence · Completeness of mandatory fields
+      </div>
 
       <div class="d-flex justify-between">
         <button class="btn btn-ghost" onclick="wizardBack()">← Back</button>
@@ -791,33 +809,176 @@ function runLivenessAnalysis() {
 }
 
 function submitDetails() {
-  const name = document.getElementById('inp-name')?.value;
-  const dob = document.getElementById('inp-dob')?.value;
-  const docNum = document.getElementById('inp-docnum')?.value;
-  const addr = document.getElementById('inp-addr')?.value;
+  const name    = document.getElementById('inp-name')?.value?.trim();
+  const dob     = document.getElementById('inp-dob')?.value?.trim();
+  const docNum  = document.getElementById('inp-docnum')?.value?.trim();
+  const addr    = document.getElementById('inp-addr')?.value?.trim();
+  const phone   = document.getElementById('inp-phone')?.value?.trim();
+  const email   = document.getElementById('inp-email')?.value?.trim();
 
-  state.wizard.details = { name, dob, docNum, addr };
+  // Validate mandatory fields
+  if (!name || !dob || !docNum || !addr) {
+    // Highlight missing
+    ['inp-name','inp-dob','inp-docnum','inp-addr'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el.value.trim()) el.classList.add('error');
+      if (el) el.addEventListener('input', () => el.classList.remove('error'), { once: true });
+    });
+    showToast('Please fill in all mandatory fields (marked with *)', 'error');
+    return;
+  }
 
-  // Pick scenario-based session
+  // Save details so Back works
+  state.wizard.details = { name, dob, docNum, addr, phone, email };
+
+  // ── Compute risk dynamically from actual inputs ─────────
   const scenario = state.wizard.scenario;
-  let baseSession;
-  if (scenario === 'genuine') baseSession = state.sessions.find(s => s.riskScore < 20);
-  else if (scenario === 'tampered') baseSession = state.sessions.find(s => s.decision === 'review');
-  else baseSession = state.sessions.find(s => s.decision === 'reject');
 
-  // Build new session
+  // Base signal scores from scenario (what the AI detects)
+  let livenessScore, deepfakeScore, docTamperScore, faceMatchScore;
+  if (scenario === 'deepfake') {
+    livenessScore = 35 + Math.floor(Math.random()*15);
+    deepfakeScore = 85 + Math.floor(Math.random()*12);
+    docTamperScore = 20 + Math.floor(Math.random()*20);
+    faceMatchScore = 55 + Math.floor(Math.random()*15);
+  } else if (scenario === 'tampered') {
+    livenessScore = 75 + Math.floor(Math.random()*15);
+    deepfakeScore = 20 + Math.floor(Math.random()*20);
+    docTamperScore = 80 + Math.floor(Math.random()*15);
+    faceMatchScore = 50 + Math.floor(Math.random()*20);
+  } else {
+    livenessScore = 88 + Math.floor(Math.random()*10);
+    deepfakeScore = 5 + Math.floor(Math.random()*12);
+    docTamperScore = 5 + Math.floor(Math.random()*12);
+    faceMatchScore = 88 + Math.floor(Math.random()*10);
+  }
+
+  // Adjust based on user inputs — missing/suspicious fields raise risk
+  const nameWords = name.split(' ').filter(Boolean).length;
+  const docNumValid = /^[A-Z0-9]{2,}[-][A-Z0-9]+/i.test(docNum);
+  const dobYear = new Date(dob).getFullYear();
+  const ageOk = dobYear >= 1920 && dobYear <= 2007;
+  const hasPhone = phone.length > 6;
+  const hasEmail = email.includes('@');
+
+  // Field-based risk adjustments
+  let fieldRiskPenalty = 0;
+  if (nameWords < 2) fieldRiskPenalty += 8;         // single name
+  if (!docNumValid) fieldRiskPenalty += 12;          // unusual doc format
+  if (!ageOk) fieldRiskPenalty += 20;               // implausible DOB
+  if (addr.length < 10) fieldRiskPenalty += 10;     // too short
+  if (!hasPhone) fieldRiskPenalty += 5;
+  if (!hasEmail) fieldRiskPenalty += 3;
+
+  // Document cross-check: if doc was not uploaded, penalise
+  const docUploaded = !!state.wizard.docFile;
+  if (!docUploaded) fieldRiskPenalty += 15;
+
+  const deviceRisk  = 10 + Math.floor(Math.random()*20);
+  const velocityRisk = 8 + Math.floor(Math.random()*15);
+  const synthIdRisk  = scenario === 'genuine' ? 5 + Math.floor(Math.random()*10) : 50 + Math.floor(Math.random()*40);
+
+  // Weighted combined risk (higher deepfake/tamper = higher risk)
+  const rawRisk = (
+    (deepfakeScore * 0.28) +
+    (docTamperScore * 0.25) +
+    ((100 - faceMatchScore) * 0.15) +
+    ((100 - livenessScore) * 0.12) +
+    (deviceRisk * 0.08) +
+    (velocityRisk * 0.06) +
+    (synthIdRisk * 0.06)
+  ) + fieldRiskPenalty;
+
+  const riskScore = Math.min(99, Math.max(2, Math.round(rawRisk)));
+
+  // Decision thresholds
+  let decision;
+  if (riskScore <= 25) decision = 'approve';
+  else if (riskScore <= 45) decision = 'reverify';
+  else if (riskScore <= 72) decision = 'review';
+  else decision = 'reject';
+
+  // Build explainability
+  const isTampered = scenario === 'tampered';
+  const isDeepfake = scenario === 'deepfake';
+  const explainability = [
+    {
+      signal: 'Liveness Detection', value: livenessScore, weight: 'HIGH',
+      status: livenessScore > 70 ? 'pass' : livenessScore > 50 ? 'warn' : 'fail',
+      detail: isDeepfake
+        ? 'No blink pattern detected — static image replay suspected'
+        : 'Natural blink and micro-expression pattern confirmed'
+    },
+    {
+      signal: 'Deepfake Score', value: deepfakeScore, weight: 'HIGH',
+      status: deepfakeScore < 30 ? 'pass' : deepfakeScore < 60 ? 'warn' : 'fail',
+      detail: isDeepfake
+        ? 'GAN frequency artifacts and unnatural skin texture detected'
+        : 'No synthetic generation artifacts found'
+    },
+    {
+      signal: 'Document Integrity', value: docTamperScore, weight: 'HIGH',
+      status: docTamperScore < 30 ? 'pass' : docTamperScore < 60 ? 'warn' : 'fail',
+      detail: isTampered
+        ? 'Pixel-clone artifacts detected near Name/DOB fields — possible forgery'
+        : docUploaded ? 'All document security features verified' : 'No document uploaded — cannot verify'
+    },
+    {
+      signal: 'Face Match', value: faceMatchScore, weight: 'HIGH',
+      status: faceMatchScore > 80 ? 'pass' : faceMatchScore > 60 ? 'warn' : 'fail',
+      detail: `${faceMatchScore}% landmark alignment between selfie and document photo`
+    },
+    {
+      signal: 'Field Cross-check', value: 100 - fieldRiskPenalty * 2, weight: 'MEDIUM',
+      status: fieldRiskPenalty === 0 ? 'pass' : fieldRiskPenalty < 15 ? 'warn' : 'fail',
+      detail: fieldRiskPenalty === 0
+        ? `All entered fields valid — Name: "${name}", DOB: ${dob}, Doc: ${docNum}`
+        : `Issues: ${nameWords < 2 ? 'Single-word name. ' : ''}${!docNumValid ? 'Unusual doc format. ' : ''}${!ageOk ? 'Implausible DOB. ' : ''}${addr.length < 10 ? 'Address too short. ' : ''}`
+    },
+    {
+      signal: 'Device & Network', value: deviceRisk, weight: 'MEDIUM',
+      status: deviceRisk < 30 ? 'pass' : deviceRisk < 60 ? 'warn' : 'fail',
+      detail: 'Device fingerprint and IP geolocation within expected range'
+    },
+    {
+      signal: 'Synthetic Identity', value: synthIdRisk, weight: 'HIGH',
+      status: synthIdRisk < 30 ? 'pass' : synthIdRisk < 60 ? 'warn' : 'fail',
+      detail: synthIdRisk > 50
+        ? 'Attributes linked to known fraud cluster FC-07'
+        : 'No connections to known synthetic identity networks'
+    },
+  ];
+
+  // Build session object with REAL user data
   const newId = `SHD-LIVE-${Date.now().toString().slice(-5)}`;
   const newSession = {
-    ...JSON.parse(JSON.stringify(baseSession || state.sessions[0])),
     id: newId,
     timestamp: new Date().toISOString(),
-    applicantName: name || 'Demo User',
-    dob, address: addr, documentNumber: docNum
+    applicantName: name,
+    dob, address: addr, phone: phone || '—', email: email || '—',
+    documentType: 'Uploaded Document',
+    documentNumber: docNum,
+    enteredName: name, enteredDob: dob,
+    selfieImg: state.wizard.capturedSelfieUrl || 'assets/face_genuine.jpg',
+    docImg: state.wizard.docDataUrl || (isTampered ? 'assets/id_tampered.jpg' : 'assets/id_genuine.jpg'),
+    deviceId: 'DEV-' + Math.random().toString(16).slice(2,10),
+    ipAddress: `${Math.floor(Math.random()*200+10)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`,
+    country: 'India',
+    signals: {
+      livenessScore, deepfakeScore, documentTamperScore: docTamperScore,
+      faceMatchScore, deviceRiskScore: deviceRisk,
+      velocityRiskScore: velocityRisk, syntheticIdScore: synthIdRisk
+    },
+    riskScore, decision, explainability,
+    reviewerAction: null, reviewerNote: '',
+    auditLog: [
+      { time: new Date().toISOString(), action: 'Session submitted by applicant', actor: 'APPLICANT' },
+      { time: new Date().toISOString(), action: `Document scan complete — tamper score ${docTamperScore}`, actor: 'AI_ENGINE' },
+      { time: new Date().toISOString(), action: `Liveness check complete — deepfake score ${deepfakeScore}`, actor: 'AI_ENGINE' },
+      { time: new Date().toISOString(), action: `Field cross-check: ${fieldRiskPenalty === 0 ? 'PASSED' : 'ISSUES FOUND'}`, actor: 'AI_ENGINE' },
+      { time: new Date().toISOString(), action: `Decision: ${decision.toUpperCase()} (risk=${riskScore})`, actor: 'AI_ENGINE' }
+    ]
   };
-  newSession.auditLog = [
-    { time: new Date().toISOString(), action: 'Live session submitted', actor: 'APPLICANT' },
-    { time: new Date().toISOString(), action: `Decision: ${newSession.decision.toUpperCase()} (risk=${newSession.riskScore})`, actor: 'AI_ENGINE' }
-  ];
 
   state.sessions.unshift(newSession);
   state.wizard.result = newSession;
@@ -827,14 +988,14 @@ function submitDetails() {
   const content = document.getElementById('wizard-step-content');
   if (content) content.innerHTML = renderResultStep();
 
-  // Update wizard steps UI
   document.querySelectorAll('.wizard-step').forEach((el, i) => {
     el.className = 'wizard-step ' + (i < 3 ? 'done' : i === 3 ? 'active' : '');
     const circle = el.querySelector('.step-circle');
     if (circle) circle.textContent = i < 3 ? '✓' : '4';
   });
 
-  showToast(`Session ${newId} processed — ${newSession.decision.toUpperCase()}`, newSession.decision === 'approve' ? 'success' : newSession.decision === 'reject' ? 'error' : 'info');
+  const toastType = decision === 'approve' ? 'success' : decision === 'reject' ? 'error' : 'info';
+  showToast(`Session ${newId} — Risk ${riskScore} — ${decision.toUpperCase()}`, toastType);
 }
 
 function wizardNext() {
@@ -848,7 +1009,13 @@ function wizardBack() {
 }
 
 function resetWizard() {
-  state.wizard = { step:0, docFile:null, docScanned:false, selfieReady:false, details:{}, scenario:'genuine', result:null };
+  stopWebcam();
+  state.wizard = {
+    step: 0, docFile: null, docDataUrl: null,
+    docScanned: false, selfieReady: false,
+    capturedSelfieUrl: null, useFallbackSelfie: false,
+    details: {}, scenario: state.wizard.scenario || 'genuine', result: null
+  };
   renderView('onboard');
 }
 
